@@ -1,0 +1,27 @@
+# Simulador de la PTA en el mismo proceso, en un puerto fijo, sin latencia ni errores aleatorios:
+# cada prueba fuerza el escenario que necesita.
+server:
+  port: 18089
+
+pta:
+  url: http://localhost:18089
+  client-id: rodamar-prueba
+  client-secret: secreto-prueba
+
+pta-simulador:
+  habilitado: true
+  client-id: rodamar-prueba
+  client-secret: secreto-prueba
+  latencia-minima: 0ms
+  latencia-maxima: 0ms
+  probabilidad-lenta: 0
+  latencia-lenta: 0ms
+  probabilidad-error: 0
+  probabilidad-error-tras-crear: 0
+  limite-por-segundo: 2
+  mantenimiento-dominical: true
+  talleres:
+    - { codigo: T-BOG-012, nombre: Taller Norte, ciudad: BOGOTA, marcas: [HYUNDAI], cupo: 3 }
+    - { codigo: T-BOG-019, nombre: Taller Calle 80, ciudad: BOGOTA, marcas: [HYUNDAI, KIA], cupo: 5 }
+    - { codigo: T-BOG-044, nombre: Taller Occidente, ciudad: BOGOTA, marcas: [HYUNDAI], cupo: 2 }
+    - { codigo: T-BOG-027, nombre: Taller Américas, ciudad: BOGOTA, marcas: [KIA], cupo: 4 }
