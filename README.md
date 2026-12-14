@@ -49,6 +49,7 @@ Tarda unos 3 minutos. Carga una flota con el volumen de POL-F-7001 (11.400 vehí
 | [RIESGOS.md](RIESGOS.md) | Riesgos técnicos con probabilidad, impacto y mitigación |
 | [GUIA-EXTENSION.md](GUIA-EXTENSION.md) | Cómo agregar `POST /reclamaciones/{id}/ampliacion` |
 | [PRUEBA-CARGA.md](PRUEBA-CARGA.md) | Resultado y condiciones de la prueba de carga |
+| [MEJORAS.md](MEJORAS.md) | Oportunidades de mejora en arquitectura limpia y seguridad, con prioridad y hoja de ruta |
 
 ## Ejecutar el servicio (un solo comando)
 
