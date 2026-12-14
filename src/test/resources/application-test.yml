@@ -1,0 +1,18 @@
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+
+seguridad:
+  canal:
+    tokens: token-prueba-app,token-prueba-linea
+  cifrado:
+    clave: 40PBfTHA7aG1ARp91fxj2ahIppQK72K492Cp8ZFQG1Q=
+
+pta:
+  url: http://localhost:18089
+  client-id: rodamar-prueba
+  client-secret: secreto-prueba
+  timeout-lectura: 2s
+  # Las pruebas invocan el procesador a mano.
+  procesador:
+    habilitado: false

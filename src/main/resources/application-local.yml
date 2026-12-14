@@ -1,0 +1,39 @@
+# Perfil para correr en el equipo del desarrollador: H2 en memoria con datos semilla y simulador de
+# la PTA en el mismo proceso. Los valores por defecto son SOLO de desarrollo; en otros ambientes
+# todos se leen de variables de entorno.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+
+seguridad:
+  canal:
+    tokens: ${CANAL_TOKENS:token-local-app,token-local-linea}
+  cifrado:
+    # Clave de desarrollo: los datos semilla están cifrados con ella.
+    clave: ${CIFRADO_CLAVE:40PBfTHA7aG1ARp91fxj2ahIppQK72K492Cp8ZFQG1Q=}
+
+pta:
+  url: ${PTA_URL:http://localhost:8080}
+  client-id: ${PTA_CLIENT_ID:rodamar-local}
+  client-secret: ${PTA_CLIENT_SECRET:secreto-local}
+
+pta-simulador:
+  habilitado: true
+  client-id: rodamar-local
+  client-secret: secreto-local
+  latencia-minima: 300ms
+  latencia-maxima: 1200ms
+  probabilidad-lenta: 0.01
+  latencia-lenta: 11s
+  probabilidad-error: 0.05
+  probabilidad-error-tras-crear: 0.5
+  limite-por-segundo: 2
+  mantenimiento-dominical: true
+  talleres:
+    - { codigo: T-BOG-012, nombre: Taller Norte Bogotá, ciudad: BOGOTA, marcas: [HYUNDAI], cupo: 3 }
+    - { codigo: T-BOG-019, nombre: Taller Calle 80, ciudad: BOGOTA, marcas: [HYUNDAI, KIA], cupo: 5 }
+    - { codigo: T-BOG-044, nombre: Taller Occidente, ciudad: BOGOTA, marcas: [HYUNDAI], cupo: 2 }
+    - { codigo: T-BOG-027, nombre: Taller Américas, ciudad: BOGOTA, marcas: [KIA], cupo: 4 }
+    - { codigo: T-BOG-031, nombre: Taller Chapinero, ciudad: BOGOTA, marcas: [RENAULT], cupo: 2 }
+    - { codigo: T-MED-004, nombre: Taller El Poblado, ciudad: MEDELLIN, marcas: [MAZDA], cupo: 6 }
+    - { codigo: T-CAL-008, nombre: Taller Sur Cali, ciudad: CALI, marcas: [CHEVROLET], cupo: 3 }

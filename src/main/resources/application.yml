@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: reclamaciones
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:reclamaciones;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:20}
+      connection-timeout: 2000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  jackson:
+    time-zone: America/Bogota
+
+server:
+  shutdown: graceful
+
+seguridad:
+  canal:
+    tokens: ${CANAL_TOKENS:}
+  cifrado:
+    clave: ${CIFRADO_CLAVE:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  level:
+    root: INFO
+
+pta:
+  url: ${PTA_URL:}
+  client-id: ${PTA_CLIENT_ID:}
+  client-secret: ${PTA_CLIENT_SECRET:}
+  codigo-aseguradora: RDM01
+  timeout-conexion: 2s
+  timeout-lectura: 15s
+  # Contrato: máximo 2 solicitudes/s sumando token, consultas y órdenes. Se deja margen.
+  limite-por-segundo: 1.8
+  cache-talleres: 60s
+  procesador:
+    habilitado: true
+    intervalo: 1s
+    lote: 20
+    max-intentos: 8
+    espera-base: 30s
+    espera-maxima: 30m
+    bloqueo: 120s
+
+pta-simulador:
+  habilitado: false
