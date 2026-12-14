@@ -1,0 +1,33 @@
+# Prueba de carga: base H2 propia, servidor HTTP real en un puerto fijo, simulador de la PTA con la
+# latencia y los errores del perfil local y el procesador de órdenes ENCENDIDO (como en producción).
+server:
+  port: 18090
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:carga;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+
+pta:
+  url: http://localhost:18090
+  client-id: rodamar-carga
+  client-secret: secreto-carga
+  timeout-lectura: 15s
+  procesador:
+    habilitado: true
+
+pta-simulador:
+  habilitado: true
+  client-id: rodamar-carga
+  client-secret: secreto-carga
+  latencia-minima: 300ms
+  latencia-maxima: 1200ms
+  probabilidad-lenta: 0.01
+  latencia-lenta: 11s
+  probabilidad-error: 0.05
+  probabilidad-error-tras-crear: 0.5
+  limite-por-segundo: 2
+  mantenimiento-dominical: false
+  talleres:
+    - { codigo: T-BOG-012, nombre: Taller Norte, ciudad: BOGOTA, marcas: [HYUNDAI], cupo: 3000 }
+    - { codigo: T-BOG-019, nombre: Taller Calle 80, ciudad: BOGOTA, marcas: [HYUNDAI, KIA], cupo: 5000 }
+    - { codigo: T-BOG-044, nombre: Taller Occidente, ciudad: BOGOTA, marcas: [HYUNDAI], cupo: 2000 }

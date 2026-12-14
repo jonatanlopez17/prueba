@@ -16,7 +16,20 @@
 
 	<properties>
 		<java.version>21</java.version>
+		<!-- La prueba de carga (etiqueta "carga") no corre con "mvnw test"; ver perfil "carga". -->
+		<excludedGroups>carga</excludedGroups>
 	</properties>
+
+	<profiles>
+		<profile>
+			<!-- .\mvnw.cmd test -Pcarga : solo la prueba de carga de POST /reclamaciones -->
+			<id>carga</id>
+			<properties>
+				<groups>carga</groups>
+				<excludedGroups>ninguno</excludedGroups>
+			</properties>
+		</profile>
+	</profiles>
 
 	<dependencies>
 		<dependency>
