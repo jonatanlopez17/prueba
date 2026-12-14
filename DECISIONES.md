@@ -217,6 +217,42 @@ Inicio: <hora> · Fin de la Parte 1: <hora> · Fin: <hora>
 - **Decisión:** conexión 2 s y lectura 15 s. Como el envío es asíncrono, esperar más que el p99 (11 s) reduce los resultados inciertos sin afectar al canal. Cliente JDK `HttpClient` vía `RestClient`.
 - **Dónde se ve:** `PtaConfig`, `application.yml`.
 
+### D-26 Prueba de carga en Java (JUnit) con el volumen real de la flota
+- **Tema:** pruebas / rendimiento
+- **Contexto:** Medir POST /reclamaciones contra el requisito (p95 ≤ 800 ms con 300 solicitudes/min) y demostrar que el escenario del incidente ya no degrada el servicio.
+- **Alternativas consideradas:** k6 o Gatling (estándar, pero exigen instalar otra herramienta y no estaban en el equipo); JMeter (pesado); una prueba en Java con `HttpClient` e hilos virtuales, ejecutable con Maven.
+- **Decisión:** `CargaRadicacionTest` (etiqueta `carga`, perfil Maven `-Pcarga`, fuera de `mvnw test`). Carga 11.400 vehículos y 1.214.000 reclamaciones aprobadas en una flota. Usa un modelo abierto a tasa fija (300/min y 600/min), corte de 6 s como los canales, 3 % de reenvíos, la PTA simulada con latencia y errores y el procesador encendido. Falla si la p95 a 300/min supera 800 ms. También mide la consulta de 4.2.0 frente a la nuestra sobre los mismos datos.
+- **Por qué:** se ejecuta con el mismo comando y JDK, sin instalar nada, y reproduce las condiciones del incidente.
+- **Consecuencias y trade-offs:** cliente y servidor comparten equipo, la base es H2 y hay una sola instancia (R-14). Resultado en `PRUEBA-CARGA.md`: p95 de 13 ms a 300/min; 834 ms (4.2.0) frente a 0,23 ms (nuestra consulta).
+- **Dónde se ve:** `src/test/java/.../carga/CargaRadicacionTest.java`, `PRUEBA-CARGA.md`, perfil `carga` en `pom.xml`.
+
+### D-27 Guía de extensión con reglas decididas y casos de prueba
+- **Tema:** proceso
+- **Contexto:** Un desarrollador junior debe agregar `POST /reclamaciones/{id}/ampliacion` sin ayuda.
+- **Alternativas consideradas:** una guía genérica de "cómo agregar un endpoint" (deja las decisiones de negocio al junior); implementarlo (el enunciado pide no hacerlo).
+- **Decisión:** la guía fija las reglas A-1 a A-11, incluida la de no reclasificar automáticamente a pérdida total y no llamar a la PTA. Trae casos de ejemplo con los datos semilla, el contrato, esqueletos de código que siguen los patrones existentes, una lista de verificación y errores comunes.
+- **Dónde se ve:** `GUIA-EXTENSION.md`.
+
+## Qué probé, qué no y por qué
+
+**Probado (automático, `.\mvnw.cmd test`, 97 pruebas):**
+- Cada regla de liquidación con las 9 filas semilla y los casos límite (`LiquidadorTest`).
+- Los 3 endpoints: 201, 400, 401, 404, 422, idempotencia, datos personales ausentes de las respuestas y cifrados en la base de datos (`ReclamacionesApiTest`).
+- El contrato con la PTA, en modo estricto, para cada llamada y cada respuesta (`PtaContratoTest`).
+- La resiliencia del envío de órdenes: 503 o caída tras crear, corte por tiempo, 409, falta de cupo, mantenimiento, 429, espera exponencial, reintentos agotados y bloqueo de líder (`ProcesadorOrdenesTest`, `IntegracionSimuladorPtaTest`).
+- Que los logs no contienen celular, documento ni nombre.
+
+**Probado (no funcional, `.\mvnw.cmd test -Pcarga`):** p95 de POST /reclamaciones a 300 y 600 avisos/min con el volumen de POL-F-7001 (`PRUEBA-CARGA.md`).
+
+**Probado a mano:** arranque con `.\mvnw.cmd spring-boot:run`, radicación real y orden creada por el procesador contra el simulador.
+
+**No probado, y por qué:**
+- PostgreSQL real (bloqueos, planes, rendimiento): no hay Docker/Testcontainers en el alcance; el SQL es compatible y está en R-04.
+- Varias instancias reales detrás de un balanceador: el bloqueo de líder se probó con dos instancias simuladas sobre la misma base de datos, no con procesos separados.
+- La PTA real: solo existe el contrato escrito; lo cubre la prueba de contrato (R-05).
+- Carga desde otro equipo y de larga duración (horas): la medición es corta y en el mismo equipo (R-14).
+- Rotación de la clave de cifrado: el formato la permite (`v1:`), pero no hay procedimiento implementado (R-03).
+
 ## Lo que dejé fuera y por qué
 - Pact con broker: el proveedor externo no participa (D-24).
 - Gestor de secretos (Vault/KMS): fuera del alcance local; las claves se leen de variables de entorno, como pide el enunciado.

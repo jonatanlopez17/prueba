@@ -32,6 +32,24 @@ Corre 97 pruebas:
 | `pta/ProcesadorOrdenesTest` | Resiliencia con una PTA falsa en memoria: 503 o caída de la instancia tras crear la orden sin duplicar, 409, falta de cupo, mantenimiento, límite, espera exponencial, reintentos agotados, bloqueo de líder. |
 | `pta/IntegracionSimuladorPtaTest` | Extremo a extremo por HTTP real contra el simulador: orden creada, 503 tras crear y corte por tiempo sin duplicar, mantenimiento, límite de 2/s y que los logs no contengan datos personales. |
 
+## Prueba de carga (verificación no funcional)
+
+```powershell
+.\mvnw.cmd test -Pcarga
+```
+
+Tarda unos 3 minutos. Carga una flota con el volumen de POL-F-7001 (11.400 vehículos, 1.214.000 reclamaciones aprobadas) y envía POST /reclamaciones a 300 y a 600 por minuto, con la PTA simulada y el procesador de órdenes encendidos. Falla si la p95 a 300/min supera 800 ms. El resultado se escribe en `target/carga/resultado-carga.md`; la última medición está en [PRUEBA-CARGA.md](PRUEBA-CARGA.md) (p95 de 13 ms a 300/min).
+
+## Documentos
+
+| Archivo | Contenido |
+|---|---|
+| [DECISIONES.md](DECISIONES.md) | Supuestos y decisiones con sus alternativas; qué se probó y qué no |
+| [INCIDENTE.md](INCIDENTE.md) | Análisis del incidente del 12-nov: cronología, hipótesis descartadas, causa raíz, impacto y prevención |
+| [RIESGOS.md](RIESGOS.md) | Riesgos técnicos con probabilidad, impacto y mitigación |
+| [GUIA-EXTENSION.md](GUIA-EXTENSION.md) | Cómo agregar `POST /reclamaciones/{id}/ampliacion` |
+| [PRUEBA-CARGA.md](PRUEBA-CARGA.md) | Resultado y condiciones de la prueba de carga |
+
 ## Ejecutar el servicio (un solo comando)
 
 ```powershell
